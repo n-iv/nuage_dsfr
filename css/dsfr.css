@@ -138,31 +138,31 @@ body[data-theme-dark-highcontrast] {
 
 /* ---- 2c. MAPPING VARIABLES NEXTCLOUD -> TOKENS ---- */
 body {
-  --color-primary: var(--dsfr-primary) !important;
-  --color-primary-element: var(--dsfr-primary) !important;
-  --color-primary-element-hover: var(--dsfr-primary-hover) !important;
-  --color-primary-element-light: var(--dsfr-primary-bg) !important;
-  --color-primary-element-light-hover: var(--dsfr-primary-bg-hover) !important;
-  --color-primary-element-light-text: var(--dsfr-primary) !important;
-  --color-primary-element-text: var(--dsfr-on-primary) !important;
-  --color-primary-element-text-dark: var(--dsfr-on-primary) !important;
+  --color-primary: var(--dsfr-primary)!important;
+  --color-primary-element: var(--dsfr-primary)!important;
+  --color-primary-element-hover: var(--dsfr-primary-hover)!important;
+  --color-primary-element-light: var(--dsfr-primary-bg)!important;
+  --color-primary-element-light-hover: var(--dsfr-primary-bg-hover)!important;
+  --color-primary-element-light-text: var(--dsfr-primary)!important;
+  --color-primary-element-text: var(--dsfr-on-primary)!important;
+  --color-primary-element-text-dark: var(--dsfr-on-primary)!important;
 
-  --color-main-text: var(--dsfr-text) !important;
-  --color-main-background: var(--dsfr-bg-default) !important;
+  --color-main-text: var(--dsfr-text)!important;
+  --color-main-background: var(--dsfr-bg-default)!important;
   /* Dérivées translucides : le serveur les fige sur son ":root" à partir
      de -rgb, pour la sidebar en sombre. */
-  --color-main-background-rgb: var(--dsfr-bg-default-rgb) !important;
-  --color-main-background-translucent: rgba(var(--dsfr-bg-default-rgb), .97) !important;
-  --color-main-background-blur: rgba(var(--dsfr-bg-default-rgb), .8) !important;
-  --color-background-dark: var(--dsfr-bg-alt) !important;
-  --color-background-darker: var(--dsfr-bg-contrast) !important;
-  --color-background-hover: var(--dsfr-bg-alt) !important;
+  --color-main-background-rgb: var(--dsfr-bg-default-rgb)!important;
+  --color-main-background-translucent: rgba(var(--dsfr-bg-default-rgb), .97)!important;
+  --color-main-background-blur: rgba(var(--dsfr-bg-default-rgb), .8)!important;
+  --color-background-dark: var(--dsfr-bg-alt)!important;
+  --color-background-darker: var(--dsfr-bg-contrast)!important;
+  --color-background-hover: var(--dsfr-bg-alt)!important;
 
-  --color-error: #ce0500 !important;
-  --color-warning: #b34000 !important;
-  --color-success: #18753c !important;
+  --color-error: #ce0500!important;
+  --color-warning: #b34000!important;
+  --color-success: #18753c!important;
 
-  --header-height: var(--dsfr-row1-height) !important;
+  --header-height: var(--dsfr-row1-height)!important;
 }
 
 /* ---- 2d. INVARIANTS NON CHROMATIQUES -> :root ----
@@ -180,16 +180,16 @@ body {
 :root {
   --dsfr-font-face: 'Marianne', 'Segoe UI', system-ui, -apple-system,
                     'Liberation Sans', 'Helvetica Neue', Arial, sans-serif;
-  --font-face: var(--dsfr-font-face) !important;
+  --font-face: var(--dsfr-font-face)!important;
   /* Rayons : dérogation au DSFR voulue, cohérence Mon Aide Numérique et suite ETNA.
      Remettre à 0 les deux tokens suivants pour remettre un DSFR strict. */
   --dsfr-radius: 0.375rem;
   --dsfr-radius-lg: 0.625rem;
-  --border-radius: var(--dsfr-radius) !important;
-  --border-radius-large: var(--dsfr-radius-lg) !important;
-  --border-radius-element: var(--dsfr-radius) !important;
+  --border-radius: var(--dsfr-radius)!important;
+  --border-radius-large: var(--dsfr-radius-lg)!important;
+  --border-radius-element: var(--dsfr-radius)!important;
 
-  --body-container-radius: 0 !important;
+  --body-container-radius: 0!important;
 
   /* Hauteurs des deux rangées de l'en-tête. --header-height est LA hauteur
      totale du chrome fixe au sens Nextcloud : le serveur en dérive
@@ -199,7 +199,7 @@ body {
      passe par --dsfr-row1-height, jamais par --header-height. */
   --dsfr-row1-height: 96px;
   --dsfr-nav-height: 48px;
-  --header-height: var(--dsfr-row1-height) !important;
+  --header-height: var(--dsfr-row1-height)!important;
 
   /* Largeur de la barre de recherche DSFR de la rangée 1 (Section 4bis),
      calée sur celle d'ia.numerique.gouv.fr (~385px). */
@@ -230,7 +230,7 @@ body {
    charte de l'État. Quand elle est active on ne déclare rien et on laisse la
    main au thème serveur, qui pose "OpenDyslexic, <pile de repli>". */
 body:not([data-theme-opendyslexic]) {
-  --font-face: var(--dsfr-font-face) !important;
+  --font-face: var(--dsfr-font-face)!important;
 }
 
 /* Rayons : même rappel sur body que la fonte ci-dessus — les thèmes
@@ -239,10 +239,10 @@ body:not([data-theme-opendyslexic]) {
    changeaient légèrement entre « défaut du système » et thème
    clair/sombre explicite. */
 body {
-  --border-radius: var(--dsfr-radius) !important;
-  --border-radius-large: var(--dsfr-radius-lg) !important;
-  --border-radius-element: var(--dsfr-radius) !important;
-  --body-container-radius: 0 !important;
+  --border-radius: var(--dsfr-radius)!important;
+  --border-radius-large: var(--dsfr-radius-lg)!important;
+  --border-radius-element: var(--dsfr-radius)!important;
+  --body-container-radius: 0!important;
 }
 
 body#body-user,
@@ -386,7 +386,7 @@ body#body-login .body-login-container footer a {
   box-shadow: none !important;
   height: var(--dsfr-row1-height) !important;
   align-items: center !important;
-  --header-height: var(--dsfr-row1-height) !important;
+  --header-height: var(--dsfr-row1-height)!important;
 }
 
 #header .header-start,
@@ -518,13 +518,13 @@ body:not(#body-login):not(.dsfr-brand-ready) #header #nextcloud .logo {
 
 /* Barre de recherche sidebar : style DSFR */
 div.app-navigation__search {
-  --color-main-background: var(--dsfr-bg-alt) !important;
-  --color-main-text: var(--dsfr-text-title) !important;
-  --input-border-color: var(--dsfr-border-med) !important;
-  --input-border-box-shadow: none !important;
-  --input-border-box-shadow-light: none !important;
-  --input-border-box-shadow-dark: none !important;
-  --color-border-maxcontrast: var(--dsfr-border-med) !important;
+  --color-main-background: var(--dsfr-bg-alt)!important;
+  --color-main-text: var(--dsfr-text-title)!important;
+  --input-border-color: var(--dsfr-border-med)!important;
+  --input-border-box-shadow: none!important;
+  --input-border-box-shadow-light: none!important;
+  --input-border-box-shadow-dark: none!important;
+  --color-border-maxcontrast: var(--dsfr-border-med)!important;
   margin-bottom: 8px !important;
   margin-top: 12px !important;
 }
@@ -611,10 +611,10 @@ div.app-navigation__search button.input-field__trailing-button:hover {
    correctif). [VERIF] */
 @media (min-width: 1024px) {
   :root:has(body.dsfr-header-ready) {
-    --header-height: calc(var(--dsfr-row1-height) + var(--dsfr-nav-height)) !important;
+    --header-height: calc(var(--dsfr-row1-height) + var(--dsfr-nav-height))!important;
   }
   body.dsfr-header-ready {
-    --header-height: calc(var(--dsfr-row1-height) + var(--dsfr-nav-height)) !important;
+    --header-height: calc(var(--dsfr-row1-height) + var(--dsfr-nav-height))!important;
   }
 }
 
@@ -631,7 +631,7 @@ div.app-navigation__search button.input-field__trailing-button:hover {
    son conteneur. Collabora (ci-dessous) reste en plein écran.
    [VERIF] apps/viewer : classe racine .viewer sur .modal-mask. */
 .modal-mask.viewer {
-  --header-height: 50px !important;
+  --header-height: 50px!important;
 }
 
 /* Éditeur Collabora (viewer, handler richdocuments) : richdocuments vise
