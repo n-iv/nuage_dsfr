@@ -61,38 +61,20 @@
   TRASHBIN
 ***********/
 
-/* Prevents the user from permanently deleting files on his own : la
-   corbeille se vide seule, à l'échéance de la rétention (règle Nuage de
+/* La corbeille se vide seule, à l'échéance de la rétention (règle Nuage de
    2024 : des usagers vidaient leur corbeille puis demandaient une
-   restauration impossible). Trois entrées, ancrées sur les attributs de
-   test de l'app files (data-cy-*, identiques en 33 et 34), à la place des
-   sélecteurs positionnels de 2024 : en 34 la barre de sélection a quitté
-   thead-overlay pour la cellule « tout sélectionner » et le lot était
-   réapparu ; l'entrée du menu « … » de chaque ligne n'avait jamais été
-   masquée.
-   - « Vider les fichiers supprimés » (en-tête de la liste) ;
-   - « Supprimer définitivement » en lot (barre de sélection, menu
-     « Actions » de débordement compris) ;
-   - « Supprimer définitivement » du menu « … » de chaque ligne.
-   Les menus sont détachés dans le body : la corbeille se reconnaît à son
-   bouton « Vider », seule vue qui le porte (body:has), donc l'action
-   « delete » de Fichiers (mise à la corbeille) reste visible.
-   Garde-fou d'interface, pas un verrou : WebDAV et les clients mobiles
-   purgent toujours. */
-html.ng-csp body#body-user button[data-cy-files-list-action="empty-trash"],
-html.ng-csp body#body-user:has(button[data-cy-files-list-action="empty-trash"]) [data-cy-files-list-selection-action="delete"],
-html.ng-csp body#body-user:has(button[data-cy-files-list-action="empty-trash"]) [data-cy-files-list-row-action="delete"] {
-  display: none !important;
-}
-
-/* Adds a warning for users to know files in their trashbin are purged
-   automatically (no manual emptying: the button is hidden above).
-   NC33 : le fil d'ariane est devenu un <button> de menu sans href (l'ancien
-   crochet a[href*="trashbin"]:after ne matche plus). La page corbeille se
-   reconnaît à son action « Vider » (data-cy-files-list-action, posée par
-   l'app files même quand le bouton est masqué) : même structure vérifiée
-   en 32.0.8 et 33.0.7, une seule règle pour les deux. */
-html.ng-csp body#body-user .files-list__header:has(button[data-cy-files-list-action="empty-trash"]) div.files-list__breadcrumbs::after {
+   restauration impossible). La suppression définitive par l'usager est
+   interdite par la configuration ('files.trash.delete' => false dans
+   config.php) : le serveur la refuse (403, WebDAV et clients mobiles
+   compris) et Fichiers retire de lui-même « Vider » et « Supprimer
+   définitivement » (ligne, lot, touche Suppr). Sans ce réglage, ces
+   entrées reviennent : le thème ne les masque pas.
+   Adds a warning for users to know files in their trashbin are purged
+   automatically. La corbeille se reconnaît à la classe dsfr-trashbin que
+   dsfr-header.js pose sur body tant qu'elle est la vue active : « Vider »
+   n'est pas rendu quand la suppression est interdite, et :has() est
+   ignoré de Firefox ESR 115. */
+html.ng-csp body#body-user.dsfr-trashbin .files-list__header div.files-list__breadcrumbs::after {
   content: "Les fichiers mis à la corbeille sont effacés automatiquement après un délai d'un mois au moins.";
   display: block;
   margin-top: 4px;

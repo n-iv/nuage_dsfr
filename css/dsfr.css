@@ -1757,12 +1757,55 @@ a:not(.button-vue):visited {
    c'est la seule façon de savoir qui a effacé le fichier — la masquer
    au motif que c'est « presque toujours Vous » ne vaut que pour la
    corbeille personnelle. « Emplacement original » est conservée
-   (contexte de restauration). Classe dédiée posée par files_trashbin ;
-   le garde :has borne le masquage de mtime aux seules listes portant
-   les colonnes corbeille. */
-.files-list__table:has(.files-list__row-trashbin-files_trashbin--deleted) th.files-list__row-mtime,
-.files-list__table:has(.files-list__row-trashbin-files_trashbin--deleted) td.files-list__row-mtime {
+   (contexte de restauration). La corbeille se reconnaît à la classe
+   dsfr-trashbin que dsfr-header.js pose sur body tant qu'elle est la vue
+   active (sans :has(), ignoré de Firefox ESR 115). */
+body.dsfr-trashbin .files-list__table th.files-list__row-mtime,
+body.dsfr-trashbin .files-list__table td.files-list__row-mtime {
   display: none !important;
+}
+
+/* Corbeille : Restaurer et Télécharger s'affichent dans la ligne
+   (dsfr-header.js). Leurs libellés prennent ~236px à la colonne Nom
+   (Nom = largeur de liste − 836px) : ils ne s'affichent que si la liste
+   fait au moins 1050px, soit le conteneur DSFR panneau de navigation
+   fermé, ou au-delà de 1848px. En dessous (navigation ouverte, petits
+   écrans), et dans les navigateurs sans requêtes de conteneur (Firefox
+   avant 110, Safari avant 16, Chrome avant 105), seule l'icône reste ; le
+   libellé est gardé pour les lecteurs d'écran (comme fr-sr-only) et repris
+   en infobulle. La requête porte sur la largeur de la table elle-même
+   (display: block) : la liste se rétrécit avec la navigation et le
+   panneau latéral, pas l'écran. */
+body.dsfr-trashbin .files-list__table {
+  container-type: inline-size;
+}
+
+@container (max-width: 1049px) {
+  body.dsfr-trashbin .files-list__row-actions .files-list__row-action--inline .button-vue__text {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+}
+
+@supports not (container-type: inline-size) {
+  body.dsfr-trashbin .files-list__row-actions .files-list__row-action--inline .button-vue__text {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
 }
 
 .files-list .files-list__row:hover {

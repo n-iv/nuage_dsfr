@@ -1035,6 +1035,148 @@
 	}
 
 	/**
+	 * Corbeille (vue trashbin de Fichiers). La suppression définitive y est
+	 * interdite par la configuration ('files.trash.delete' => false) :
+	 * Nextcloud retire lui-même « Vider », « Supprimer définitivement » et la
+	 * touche Suppr, et le serveur la refuse. Restent Restaurer et
+	 * Télécharger, mais d'autres applis ajoutent au menu « … » des actions
+	 * sans objet sur un fichier supprimé (richdocuments « Modifier avec … »
+	 * sur .md et .pdf, « Convertir en » sur les documents). Dans cette seule
+	 * vue :
+	 *  - Télécharger s'affiche dans la ligne, à côté de Restaurer ;
+	 *  - toute autre action de menu est désactivée (liste blanche) ; sans
+	 *    entrée restante, le « … » disparaît ;
+	 *  - body porte la classe dsfr-trashbin, repère des règles CSS de la
+	 *    corbeille sans :has(), que Firefox ESR 115 ignore ; elle suit la vue
+	 *    active (événement updateActive de la navigation de Fichiers).
+	 * Jamais touchées : les actions à défaut (`default`, ce que fait le clic
+	 * sur une ligne, entrée dans un dossier) et les rendus en ligne
+	 * (`renderInline`, pastilles d'étiquettes), qui ne vont pas au menu.
+	 * Sous 512px de large, la liste range elle-même les actions en ligne
+	 * dans « … » (useFileListWidth).
+	 * Appui privé : les objets d'action du registre sont enveloppés sur
+	 * place ; hors corbeille ils rendent le résultat d'origine. La liste
+	 * relit le registre à chaque « register:action » : les actions
+	 * enregistrées plus tard sont prises à cet événement, et un événement
+	 * est émis après la première passe pour que la liste relise celles
+	 * qu'elle affiche déjà (`inline` est une propriété nouvelle sur
+	 * download, elle ne serait pas vue autrement). Repère de vue et
+	 * registre des actions s'attendent séparément. Fail-open : sans
+	 * registre, menu natif ; sans navigation, ni classe ni message de purge
+	 * automatique.
+	 * [VERIF] _nc_files_scope.v4_0.{fileActions,registry,navigation}, ids
+	 * restore et download, id de vue trashbin.
+	 */
+	var TRASH_VIEW_ID = 'trashbin';
+	var TRASH_ROW_ACTIONS = ['restore', 'download'];
+	var TRASH_MARK = '__dsfrTrash';
+	var TRASH_POLL_MS = 200;
+	var TRASH_POLL_MAX_MS = 15000;
+	var TRASH_CLASS = 'dsfr-trashbin';
+
+	function isTrashView(ctx) {
+		return !!(ctx && ctx.view && ctx.view.id === TRASH_VIEW_ID);
+	}
+
+	function markTrashView(nav) {
+		try {
+			document.body.classList.toggle(TRASH_CLASS, isTrashView({ view: nav.active }));
+		} catch (e) { /* pas de repère */ }
+	}
+
+	/* Enveloppe une action pour la corbeille ; true si elle a changé. */
+	function adaptActionForTrash(action) {
+		if (!action || typeof action !== 'object' || action[TRASH_MARK]) {
+			return false;
+		}
+		var changed = false;
+		try {
+			if (TRASH_ROW_ACTIONS.indexOf(action.id) !== -1 && action.title === undefined) {
+				/* Infobulle : le libellé du bouton est masqué quand la
+				   liste est étroite (dsfr.css), seule l'icône reste. */
+				action.title = function (ctx) {
+					return isTrashView(ctx) ? action.displayName(ctx) : undefined;
+				};
+				changed = true;
+			}
+			if (action.id === 'download') {
+				var inline = action.inline;
+				action.inline = function (ctx) {
+					if (isTrashView(ctx)) {
+						return true;
+					}
+					return typeof inline === 'function' ? inline.apply(this, arguments) : false;
+				};
+				changed = true;
+			} else if (TRASH_ROW_ACTIONS.indexOf(action.id) === -1 && !action.default && typeof action.renderInline !== 'function') {
+				var enabled = action.enabled;
+				action.enabled = function (ctx) {
+					if (isTrashView(ctx)) {
+						return false;
+					}
+					return typeof enabled === 'function' ? enabled.apply(this, arguments) : true;
+				};
+				changed = true;
+			}
+			action[TRASH_MARK] = true;
+		} catch (e) { /* action d'origine */ }
+		return changed;
+	}
+
+	function setupTrashActions() {
+		try {
+			if (!document.body || document.body.id !== 'body-user') {
+				return;
+			}
+			var started = Date.now();
+			var navDone = false;
+			var actionsDone = false;
+			var timer = window.setInterval(function () {
+				try {
+					var scope = filesScope();
+					var nav = scope && scope.navigation;
+					if (!navDone && nav && typeof nav.addEventListener === 'function') {
+						navDone = true;
+						nav.addEventListener('updateActive', function () {
+							markTrashView(nav);
+						});
+						markTrashView(nav);
+					}
+					var reg = scope && scope.registry;
+					if (!actionsDone && reg && typeof reg.addEventListener === 'function' && scope.fileActions) {
+						actionsDone = true;
+						reg.addEventListener('register:action', function (e) {
+							adaptActionForTrash(e && e.detail);
+						});
+						var changed = false;
+						scope.fileActions.forEach(function (action) {
+							changed = adaptActionForTrash(action) || changed;
+						});
+						if (changed) {
+							var detail = scope.fileActions.get('download') || null;
+							if (typeof reg.dispatchTypedEvent === 'function') {
+								reg.dispatchTypedEvent('register:action', new CustomEvent('register:action', { detail: detail }));
+							} else if (typeof reg.dispatchEvent === 'function') {
+								reg.dispatchEvent(new CustomEvent('register:action', { detail: detail }));
+							}
+						}
+					}
+					if (navDone && actionsDone) {
+						window.clearInterval(timer);
+						return;
+					}
+				} catch (e) {
+					window.clearInterval(timer);
+					return;
+				}
+				if (Date.now() - started > TRASH_POLL_MAX_MS) {
+					window.clearInterval(timer);
+				}
+			}, TRASH_POLL_MS);
+		} catch (e) { /* menu natif */ }
+	}
+
+	/**
 	 * Ctrl+F : le cœur écoute keydown sur window (core/src/views/
 	 * UnifiedSearch.vue, onKeyDown), fait preventDefault et ouvre la
 	 * recherche unifiée partout, sauf sur des chemins codés en dur
@@ -1087,6 +1229,7 @@
 		overrideTranslations();
 		manageNavigation();
 		setupLinksView();
+		setupTrashActions();
 	}
 
 	function start() {
