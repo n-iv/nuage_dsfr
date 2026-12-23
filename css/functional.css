@@ -106,11 +106,24 @@ SETTINGS: PERSONAL INFO
   display:none;
 }
 
-/* Keeps only full name, language, locale, first day of the week, time
-   zone, about. Ancré sur l'id stable de chaque propriété
-   (#account-property-<nom>, composants Vue de settings, identiques en 33 et
-   34) : les index nth-child ont glissé de deux à la 34 (Profil=1, Nom=3),
-   plus aucun positionnel ici. */
+/* Langue et région sont imposées par config.php (force_language,
+   force_locale) : Nextcloud n'y laisse alors qu'un champ vide, sans rien à
+   choisir. Classes propres du gabarit, et règle à part : un navigateur sans
+   :has() (Firefox ESR 115) rejette en entier la liste qui suit. */
+#body-settings #personal-settings .personal-settings-language-box,
+#body-settings #personal-settings .personal-settings-locale-box {
+  display:none;
+}
+
+/* Ne reste que le fuseau horaire : le nom vient de l'annuaire et s'affiche
+   dans le menu du compte, le premier jour de la semaine suit la région.
+   « À propos », organisation, fonction et titre ne sont plus rendus quand
+   config.php coupe le profil (profile.enabled). Ancré sur l'id stable de
+   chaque propriété (#account-property-<nom>, composants Vue de settings,
+   identiques en 33 et 34) : les index nth-child ont glissé de deux à la 34
+   (Profil=1, Nom=3), plus aucun positionnel ici. */
+#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-displayname),
+#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-fdow),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-pronouns),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-email),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-phone),
