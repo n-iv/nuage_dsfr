@@ -1,0 +1,28 @@
+# Un tag v<version> publie la release : archive installable et empreinte dans le
+# registre de paquets du projet, notes tirées du CHANGELOG.
+release:
+  image: alpine:3
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d/
+  before_script:
+    - apk add --no-cache curl git grep gzip jq make php python3 rsync tar
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+  script:
+    - version=$(make -s version)
+    - test "$CI_COMMIT_TAG" = "v$version"
+    - make dist notes
+    - cd build
+    - archive="nuage_dsfr-v$version.tar.gz"
+    - projet="$CI_API_V4_URL/projects/$CI_PROJECT_ID"
+    - depot="$projet/packages/generic/nuage_dsfr/$version"
+    - |
+      curl -fsS -H "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$archive" "$depot/$archive"
+    - |
+      curl -fsS -H "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$archive.sha256" "$depot/$archive.sha256"
+    - |
+      jq -n --arg tag "$CI_COMMIT_TAG" --rawfile notes notes.md --arg depot "$depot" --arg archive "$archive" \
+        '{tag_name: $tag, name: $tag, description: $notes, assets: {links: [
+          {name: $archive, url: "\($depot)/\($archive)", link_type: "package"},
+          {name: "\($archive).sha256", url: "\($depot)/\($archive).sha256", link_type: "other"}]}}' > release.json
+    - |
+      curl -fsS -H "JOB-TOKEN: $CI_JOB_TOKEN" -H "Content-Type: application/json" --data @release.json "$projet/releases"

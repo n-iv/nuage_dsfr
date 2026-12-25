@@ -1,6 +1,6 @@
 /* =============================================================================
    HABILLAGE DSFR (application nuage_dsfr)
-   Version NC cible : 33
+   Version NC cible : 34
    ========================================================================== */
 
 
@@ -8,27 +8,8 @@
   SECTION 1 : DSFR - POLICES (MARIANNE)
 *******************************************************************************/
 
-@font-face {
-  font-family: 'Marianne';
-  src: url('/themes/nuage/fonts/Marianne-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Marianne';
-  src: url('/themes/nuage/fonts/Marianne-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Marianne';
-  src: url('/themes/nuage/fonts/Marianne-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Les @font-face sont émis par TemplateListener : l'adresse des fichiers dépend
+   du thème serveur de l'instance (clef theme de config.php). */
 
 
 /*******************************************************************************
@@ -454,6 +435,16 @@ body:not(#body-login):not(.dsfr-brand-ready) #header #nextcloud .logo {
                                       calait en haut (saut à la bascule) */
 }
 
+/* Sans intitulé réglé (nuage_dsfr.intitule), pas de bloc-marque : le logo du
+   theming reste, dans le flux (le serveur le pose en absolu, l'intitulé de
+   service passerait dessous). Le logo Nextcloud d'origine est blanc : son
+   inversion suit le fond du bandeau, blanc ici, et non la couleur de fond du
+   theming. Un logo d'en-tête déposé par l'instance n'est jamais inversé. */
+body.dsfr-logo:not(#body-login) #header #nextcloud .logo {
+  position: static !important;
+  filter: var(--image-logoheader-custom, var(--background-invert-if-bright)) !important;
+}
+
 /* ---- ARTWORK OFFICIEL, repris de dsfr.css v1.14 (.fr-logo--sm) ----
    La Marianne est un SVG inline (data-URI) posé sur le dégradé bleu/rouge ;
    la devise « Liberté Égalité Fraternité » est un sprite SVG à deux rendus
@@ -514,6 +505,12 @@ body:not(#body-login):not(.dsfr-brand-ready) #header #nextcloud .logo {
 #header .header-end a:not(.button-vue--vue-primary):hover {
   color: var(--dsfr-primary) !important;
   background-color: var(--dsfr-primary-bg) !important;
+}
+
+/* Le cœur donne à cette icône la couleur prévue sur le fond du theming,
+   blanche le plus souvent : invisible sur le bandeau. */
+#header #contactsmenu .contactsmenu__trigger-icon {
+  color: inherit !important;
 }
 
 /* Barre de recherche sidebar : style DSFR */
@@ -750,6 +747,7 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
 @media (min-width: 1024px) {
   /* Enveloppes à hauteur de contenu (l'id attrape montage + interne) */
   body.dsfr-header-ready #header .header-end #assistant,
+  body.dsfr-header-ready #header .header-end #contactsmenu,
   body.dsfr-header-ready #header .header-end #notifications,
   body.dsfr-header-ready #header .header-end #user-menu {
     width: auto !important;
@@ -758,6 +756,7 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
   }
   /* Ligne 1 : liens rapides de 44px, icône + libellé */
   body.dsfr-header-ready #header .header-end #assistant .header-menu__trigger,
+  body.dsfr-header-ready #header .header-end #contactsmenu .header-menu__trigger,
   body.dsfr-header-ready #header .header-end #notifications .header-menu__trigger,
   body.dsfr-header-ready #header .header-end #user-menu .header-menu__trigger {
     display: inline-flex !important;
@@ -770,6 +769,7 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
     border-radius: var(--dsfr-radius) !important;
   }
   body.dsfr-header-ready #header .header-end #assistant .header-menu__trigger .button-vue__wrapper,
+  body.dsfr-header-ready #header .header-end #contactsmenu .header-menu__trigger .button-vue__wrapper,
   body.dsfr-header-ready #header .header-end #notifications .header-menu__trigger .button-vue__wrapper,
   body.dsfr-header-ready #header .header-end #user-menu .header-menu__trigger .button-vue__wrapper {
     width: auto !important;
@@ -777,6 +777,7 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
     min-height: 0 !important;
   }
   body.dsfr-header-ready #header .header-end #assistant .header-menu__trigger .button-vue__icon,
+  body.dsfr-header-ready #header .header-end #contactsmenu .header-menu__trigger .button-vue__icon,
   body.dsfr-header-ready #header .header-end #notifications .header-menu__trigger .button-vue__icon,
   body.dsfr-header-ready #header .header-end #user-menu .header-menu__trigger .button-vue__icon {
     width: 2.25rem !important;
@@ -786,6 +787,7 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
     flex: 0 0 auto !important;
   }
   body.dsfr-header-ready #header .header-end #assistant .header-menu__trigger::after,
+  body.dsfr-header-ready #header .header-end #contactsmenu .header-menu__trigger::after,
   body.dsfr-header-ready #header .header-end #notifications .header-menu__trigger::after,
   body.dsfr-header-ready #header .header-end #user-menu .header-menu__trigger::after {
     margin-inline-start: 0.25rem;
@@ -794,10 +796,13 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
     white-space: nowrap;
   }
   body.dsfr-header-ready #header .header-end #assistant .header-menu__trigger::after {
-    content: 'Assistant Nuage' / '';
+    content: var(--dsfr-assistant-label, 'Assistant') / '';
   }
   body.dsfr-header-ready #header .header-end #notifications .header-menu__trigger::after {
     content: 'Notifications' / '';
+  }
+  body.dsfr-header-ready #header .header-end #contactsmenu .header-menu__trigger::after {
+    content: 'Contacts' / '';
   }
   body.dsfr-header-ready #header .header-end #user-menu .header-menu__trigger::after {
     content: 'Mon compte' / '';
@@ -877,7 +882,7 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
     --dsfr-ph-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19,1L17.74,3.75L15,5L17.74,6.26L19,9L20.25,6.26L23,5L20.25,3.75M9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.74,17.74L15,19L17.74,20.25L19,23L20.25,20.25L23,19L20.25,17.74'/%3E%3C/svg%3E");
   }
   body.dsfr-header-ready #header .header-end > div#assistant:empty::after {
-    content: 'Assistant Nuage' / '';
+    content: var(--dsfr-assistant-label, 'Assistant') / '';
   }
   /* Avatar réel dès le placeholder : URL déterministe posée par le JS
      (--dsfr-avatar + classe), déjà dans le cache navigateur. */
@@ -913,7 +918,7 @@ nav.dsfr-nav a.dsfr-nav__item--active:visited {
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19,1L17.74,3.75L15,5L17.74,6.26L19,9L20.25,6.26L23,5L20.25,3.75M9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.74,17.74L15,19L17.74,20.25L19,23L20.25,20.25L23,19L20.25,17.74'/%3E%3C/svg%3E") no-repeat center / 1.25rem;
   }
   body.dsfr-header-ready.dsfr-assistant-pending #header .header-end:not(:has(div#assistant))::after {
-    content: 'Assistant Nuage' / '';
+    content: var(--dsfr-assistant-label, 'Assistant') / '';
     order: -2;
     display: inline-flex;
     align-items: center;
@@ -1547,8 +1552,8 @@ body#body-public #header .header-info .header-shared-by {
 body#body-public #header .public-page-menu__primary-icon.icon-download {
   filter: none !important;
   background: var(--dsfr-on-primary) !important;
-  -webkit-mask: url('/core/img/actions/download.svg') no-repeat center;
-  mask: url('/core/img/actions/download.svg') no-repeat center;
+  -webkit-mask: url('../../../core/img/actions/download.svg') no-repeat center;
+  mask: url('../../../core/img/actions/download.svg') no-repeat center;
 }
 
 
@@ -1950,11 +1955,11 @@ html {
   (/apps/theming/img/{id}.jpg), posés en STYLE INLINE par ThemePreviewItem.vue :
   seule une déclaration auteur !important peut les battre (ne jamais modifier
   les JPG du serveur : écrasés à chaque upgrade + contrôle d'intégrité).
-  Captures réelles de l'UI Nuage DSFR (1024x640, ratio 16/10 de la tuile,
+  Captures réelles de l'interface (1024x640, ratio 16/10 de la tuile,
   « défaut » = diagonale clair/sombre comme le default.jpg serveur), prises
   via l'outillage Playwright (~/git/playwright, tools/capture-previews.mjs) :
   à régénérer à chaque évolution visible de l'interface. Servies par l'app
-  (img/, statique dans le docroot apps/, comme /themes/nuage/fonts/) ; ces
+  (img/) ; ces
   URL n'ont pas le cache-busting par version d'app : incrémenter le ?v= à
   chaque changement de visuel.
   opendyslexic est laissé tel quel : l'information discriminante est la fonte,
@@ -1963,17 +1968,17 @@ html {
 *******************************************************************************/
 
 #body-settings .theming__preview--default .theming__preview-image {
-  background-image: url('/apps/nuage_dsfr/img/theme-default.webp?v=1') !important;
+  background-image: url('../img/theme-default.webp?v=1') !important;
 }
 #body-settings .theming__preview--light .theming__preview-image {
-  background-image: url('/apps/nuage_dsfr/img/theme-light.webp?v=1') !important;
+  background-image: url('../img/theme-light.webp?v=1') !important;
 }
 #body-settings .theming__preview--dark .theming__preview-image {
-  background-image: url('/apps/nuage_dsfr/img/theme-dark.webp?v=1') !important;
+  background-image: url('../img/theme-dark.webp?v=1') !important;
 }
 #body-settings .theming__preview--light-highcontrast .theming__preview-image {
-  background-image: url('/apps/nuage_dsfr/img/theme-light-highcontrast.webp?v=1') !important;
+  background-image: url('../img/theme-light-highcontrast.webp?v=1') !important;
 }
 #body-settings .theming__preview--dark-highcontrast .theming__preview-image {
-  background-image: url('/apps/nuage_dsfr/img/theme-dark-highcontrast.webp?v=1') !important;
+  background-image: url('../img/theme-dark-highcontrast.webp?v=1') !important;
 }

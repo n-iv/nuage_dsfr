@@ -4,7 +4,9 @@
    theming_customcss historique. Fichier séparé de l'habillage DSFR :
    cycle de vie distinct (ces sélecteurs, souvent positionnels, sont les
    premiers à casser aux montées de version : « Check this still works at
-   every upgrade! »). Chargé en session uniquement (TemplateListener).
+   every upgrade! »). Chargé en session uniquement, et seulement si
+   config.php porte nuage_dsfr.masquages => true (TemplateListener).
+   N'y mettre que ce que Nextcloud ne sait pas régler lui-même.
    NC 34 : la page Paramètres est devenue une appli Vue
    (#settings-app, main#app-content-vue, nav .app-navigation sans id) :
    plus aucun #app-content ni #app-navigation. Les règles sont ancrées sur
@@ -22,19 +24,6 @@
    Retrait d'interface uniquement : l'endpoint reste servi. */
 #contactsmenu {
   display: none !important;
-}
-
-/* Removes the photo app (menu d'icônes d'origine ; la nav textuelle
-   applique sa propre exclusion via EXCLUDED_APP_PATHS dans le JS).
-   NC 34 : le menu est un bouton « gaufre » + popover (.app-menu__waffle),
-   la règle nth-child ne vise plus rien ; celle sur le href couvre la grille. */
-#header .header-start .app-menu .app-menu__list .app-menu-entry:nth-child(2) {
-  display:none;
-}
-
-/* Removes the photo app */
-.app-menu a[href*="/index.php/apps/photos/"] {
-  display:none;
 }
 
 /* L'action « Afficher le QR code pour la connexion mobile » de l'entrée
@@ -121,21 +110,20 @@ SETTINGS: PERSONAL INFO
    config.php coupe le profil (profile.enabled). Ancré sur l'id stable de
    chaque propriété (#account-property-<nom>, composants Vue de settings,
    identiques en 33 et 34) : les index nth-child ont glissé de deux à la 34
-   (Profil=1, Nom=3), plus aucun positionnel ici. */
-#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-displayname),
+   (Profil=1, Nom=3), plus aucun positionnel ici. Le nom et l'adresse se
+   reconnaissent à leur étiquette : verrouillés par config.php
+   (allow_user_to_change_display_name), ils sont rendus en texte, sans l'id. */
+#body-settings #personal-settings .personal-settings-setting-box:has(label[for="account-property-displayname"]),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-fdow),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-pronouns),
-#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-email),
+#body-settings #personal-settings .personal-settings-setting-box:has(label[for="account-property-email"]),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-phone),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-address),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-birthdate),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-website),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-twitter),
 #body-settings #personal-settings .personal-settings-setting-box:has(#account-property-bluesky),
-#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-fediverse),
-#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-organisation),
-#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-role),
-#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-headline) {
+#body-settings #personal-settings .personal-settings-setting-box:has(#account-property-fediverse) {
   display:none;
 }
 

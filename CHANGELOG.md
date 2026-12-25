@@ -2,6 +2,25 @@
 
 Toutes les évolutions notables de nuage_dsfr. Le numéro de version suit la version de Nextcloud ciblée (33.0.8, 34.0.6) et sert de cache-busting des URL css/js.
 
+## [34.0.7] - 2026-12-25
+
+L'application ne contient plus rien de propre à Nuage : ce qui l'était se règle dans `config.php`. Sans aucun réglage, elle habille Nextcloud, garde le logo du theming et ne masque rien.
+
+**Avant de mettre à jour une instance en 34.0.6**, poser `nuage_dsfr.intitule`, `nuage_dsfr.navigation_exclue` et `nuage_dsfr.masquages` (README, « Réglages »), que la 34.0.6 ignore. Sans elles, le bloc-marque et les masquages disparaissent.
+
+- Bloc-marque : l'intitulé « Ministère de l'Éducation nationale » était écrit dans le script, il vient de `nuage_dsfr.intitule`. Sans intitulé, le logo du theming reste, à sa place dans l'en-tête.
+- `functional.css` n'est chargée que si `nuage_dsfr.masquages` vaut `true`. Les masquages de l'organisation, de la fonction et du titre sont retirés, `profile.enabled` les couvre.
+- Deux clefs nouvelles, éteintes par défaut. `nuage_dsfr.force_idp` retire et refuse la connexion sans mot de passe (WebAuthn), que `auth.webauthn.enabled` ne fait que cacher. `nuage_dsfr.force_dsfr` retire le choix de la couleur et de l'arrière-plan, sans l'avis « La personnalisation a été désactivée par votre administrateur ».
+- Informations personnelles : le nom et l'adresse restent masqués quand `allow_user_to_change_display_name` les verrouille ; Nextcloud les rend alors en texte, sans l'identifiant visé jusqu'ici.
+- Menu : l'exclusion de Photos vient de `nuage_dsfr.navigation_exclue` et vaut pour la navigation textuelle comme pour le menu d'origine. Celle d'Office est retirée, l'application se désactive.
+- Marianne est cherchée dans le thème serveur de l'instance (clef `theme`), et non plus dans `/themes/nuage/`.
+- Partages par lien : « Prolonger » reprend la durée par défaut de l'instance (`shareapi_expire_after_n_days`) au lieu de 365 jours, et n'est pas proposé si elle n'en a pas.
+- Corbeille : « Supprimer définitivement » n'est plus retirée quand l'instance l'autorise.
+- Menu Contacts, quand il est affiché : icône lisible et libellé, comme les autres actions.
+- « Assistant Nuage » devient « Assistant » suivi du nom de l'instance.
+- Nextcloud servi sous un sous-répertoire : l'avatar, l'icône de téléchargement et les vignettes de thème suivent.
+- Une release avec l'archive installable accompagne chaque version, sur mim-libre et sur GitHub.
+
 ## [34.0.6] - 2026-12-01
 
 - Informations personnelles : il ne reste que le fuseau horaire, avec l'image de profil et les détails du compte. « Langue » et « Paramètres régionaux » sont imposés par `config.php` (`force_language`, `force_locale`) et n'étaient plus que des champs vides ; le nom complet n'est pas modifiable et s'affiche dans le menu du compte ; le premier jour de la semaine suit la région. « À propos » n'est pas masqué par le thème : `'profile.enabled' => false` le retire du formulaire et ferme la page de profil. Sans `force_language` et `force_locale`, retirer le masquage des deux premiers : l'usager n'aurait plus où changer de langue.

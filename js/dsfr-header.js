@@ -2,7 +2,8 @@
  * nuage_dsfr - en-tête DSFR à deux rangées.
  *
  * Rangée 1 (le #header Nextcloud existant) : bloc-marque + intitulé de
- * service injecté (« Nuage » + nom d'hôte), actions à droite inchangées.
+ * service injecté (nom et slogan de l'instance), actions à droite
+ * inchangées.
  * Rangée 2 (créée ici) : navigation textuelle des applications, à la
  * manière du fr-header DSFR (cf. impots.gouv.fr).
  *
@@ -14,14 +15,30 @@
 	var NAV_CLASS = 'dsfr-nav';
 	var READY_CLASS = 'dsfr-header-ready';
 	var BRAND_READY_CLASS = 'dsfr-brand-ready';
+	var LOGO_CLASS = 'dsfr-logo';
 	var OBSERVE_TIMEOUT_MS = 8000;
+
+	/**
+	 * Réglages de l'instance, posés par TemplateListener dans un <meta>
+	 * du <head>. Absents ou illisibles : le logo du theming reste.
+	 */
+	var SETTINGS = (function () {
+		try {
+			var meta = document.querySelector('meta[name="nuage-dsfr"]');
+			return (meta && JSON.parse(meta.content)) || {};
+		} catch (e) {
+			return {};
+		}
+	})();
 
 	/**
 	 * Bloc-marque typographique. Le fr-logo du DSFR est lui-même du
 	 * HTML/CSS (pas une image) : c'est ce qui lui permet de suivre les
-	 * thèmes. Lignes de l'intitulé officiel (casse gérée par le CSS).
+	 * thèmes. Lignes de l'intitulé officiel (casse gérée par le CSS),
+	 * clef nuage_dsfr.intitule. Vide : pas de bloc-marque, le logo du
+	 * theming reste.
 	 */
-	var BRAND_LINES = ['Ministère', 'de l\u2019Éducation', 'nationale'];
+	var BRAND_LINES = SETTINGS.intitule || [];
 
 	/**
 	 * URL canonique du lien d'accueil (bloc-marque). Vide = lue depuis le
@@ -43,15 +60,27 @@
 	}
 
 	/**
-	 * Applications exclues de la navigation (politique fonctionnelle Nuage).
-	 * L'ancienne règle CSS nth-child du menu d'icônes (theming_customcss)
-	 * ne peut pas couvrir cette nav : l'exclusion se fait ici, à la source
-	 * de la projection.
+	 * Lien d'accueil : adresse canonique (maître) plutôt que le nœud local.
+	 * Sur les pages publiques #nextcloud est un simple div.
 	 */
-	var EXCLUDED_APP_PATHS = [
-		'/apps/photos/',
-		'/apps/office/', // app « Office » livrée par NC 34, sans objet sur Nuage (08/11/2026)
-	];
+	function setHomeLink() {
+		var logoLink = document.getElementById('nextcloud');
+		if (!logoLink || logoLink.tagName !== 'A') {
+			return;
+		}
+		var home = BRAND_HOME_URL;
+		if (!home) {
+			try {
+				var b = window._theme && window._theme.baseUrl;
+				if (b && String(b).indexOf('nextcloud.com') === -1) {
+					home = decodeEntities(String(b));
+				}
+			} catch (e) { /* href d'origine conservé */ }
+		}
+		if (home) {
+			logoLink.href = home;
+		}
+	}
 
 	/**
 	 * Bloc-marque typographique : drapeau, intitulé, devise : construits
@@ -65,6 +94,10 @@
 		}
 		var logoLink = document.getElementById('nextcloud');
 		if (!logoLink) {
+			return;
+		}
+		if (BRAND_LINES.length === 0) {
+			document.body.classList.add(LOGO_CLASS);
 			return;
 		}
 		var brand = document.createElement('div');
@@ -90,21 +123,6 @@
 		devise.setAttribute('aria-hidden', 'true');
 		brand.appendChild(devise);
 
-		// Lien d'accueil : adresse canonique (maître) plutôt que le nœud
-		// local. Sur les pages publiques #nextcloud est un simple div.
-		var home = BRAND_HOME_URL;
-		if (!home) {
-			try {
-				var b = window._theme && window._theme.baseUrl;
-				if (b && String(b).indexOf('nextcloud.com') === -1) {
-					home = decodeEntities(String(b));
-				}
-			} catch (e) { /* href d'origine conservé */ }
-		}
-		if (home && logoLink.tagName === 'A') {
-			logoLink.href = home;
-		}
-
 		// En premier enfant : sur les pages publiques, #nextcloud contient
 		// aussi le titre du partage (.header-info), qui doit rester après
 		// le bloc-marque et l'intitulé de service.
@@ -127,8 +145,19 @@
 	}
 
 	/**
+	 * Nom de l'instance (theming). OC.theming n'existe pas encore quand le
+	 * script s'exécute pendant l'analyse du document : le nom vient des
+	 * réglages.
+	 */
+	function serviceName() {
+		return SETTINGS.service || (window.OC && window.OC.theming && window.OC.theming.name
+			? decodeEntities(String(window.OC.theming.name))
+			: 'Nextcloud');
+	}
+
+	/**
 	 * Intitulé de service à droite du bloc-marque :
-	 * nom de l'instance (theming NC) + nom d'hôte en sous-titre.
+	 * nom de l'instance (theming NC) + slogan ou nom d'hôte en sous-titre.
 	 */
 	function buildServiceTitle() {
 		if (document.querySelector('.dsfr-service')) {
@@ -138,12 +167,7 @@
 		if (!logo || !logo.parentElement) {
 			return;
 		}
-		var name = 'Nuage';
-		try {
-			if (window.OC && window.OC.theming && window.OC.theming.name) {
-				name = decodeEntities(String(window.OC.theming.name));
-			}
-		} catch (e) { /* valeur par défaut conservée */ }
+		var name = serviceName();
 
 		var wrap = document.createElement('div');
 		wrap.className = 'dsfr-service';
@@ -167,10 +191,10 @@
 
 		wrap.appendChild(title);
 		wrap.appendChild(tagline);
-		// Juste après le bloc-marque quand il existe (ordre : bloc-marque,
-		// intitulé, puis - pages publiques - titre du partage) ; sinon
-		// après le porte-logo (repli, bloc-marque non construit).
-		var brand = document.querySelector('.dsfr-brand');
+		// Juste après le bloc-marque, ou le logo s'il n'y en a pas (ordre :
+		// marque, intitulé, puis - pages publiques - titre du partage) ;
+		// sinon après le porte-logo.
+		var brand = document.querySelector('.dsfr-brand') || logo.querySelector('.logo');
 		if (brand) {
 			brand.insertAdjacentElement('afterend', wrap);
 		} else {
@@ -282,12 +306,6 @@
 
 		var built = 0;
 		items.forEach(function (it) {
-			var excluded = EXCLUDED_APP_PATHS.some(function (p) {
-				return it.href.indexOf(p) !== -1;
-			});
-			if (excluded) {
-				return;
-			}
 			var item = document.createElement('a');
 			item.className = 'dsfr-nav__item';
 			item.href = it.href;
@@ -420,16 +438,22 @@
 	 * ses autres scripts (références de fichiers, actions de fichiers)
 	 * sont aussi servis sur les pages publiques, où div#assistant
 	 * n'apparaît jamais : tester « n'importe quel script assistant »
-	 * y peignait un « Assistant Nuage » fantôme à vie. Idempotent,
+	 * y peignait une entrée fantôme à vie. Idempotent,
 	 * fail-open.
 	 */
 	function primePlaceholders() {
 		try {
+			// Libellé de l'entrée assistant, contenu généré par dsfr.css :
+			// une chaîne CSS, guillemets compris.
+			document.documentElement.style.setProperty(
+				'--dsfr-assistant-label',
+				JSON.stringify('Assistant ' + serviceName())
+			);
 			var uid = document.head && document.head.dataset ? document.head.dataset.user : '';
 			if (uid) {
 				document.documentElement.style.setProperty(
 					'--dsfr-avatar',
-					'url("/index.php/avatar/' + encodeURIComponent(uid) + '/64")'
+					'url("' + (SETTINGS.racine || '') + '/index.php/avatar/' + encodeURIComponent(uid) + '/64")'
 				);
 				document.body.classList.add('dsfr-avatar-ready');
 			}
@@ -446,6 +470,7 @@
 			// Bloc-marque et intitulé : indépendants de la nav : ils ne
 			// dépendent que du lien d'accueil, présent dès le rendu serveur.
 			primePlaceholders();
+			setHomeLink();
 			buildBlocMarque();
 			buildServiceTitle();
 			// Pages publiques : bloc-marque + intitulé seulement, jamais de
@@ -472,7 +497,7 @@
 
 	/**
 	 * Surcharges de traduction (français) de chaînes core dont la formulation
-	 * ne convient pas à Nuage. Le registre @nextcloud/l10n est global et
+	 * est mauvaise. Le registre @nextcloud/l10n est global et
 	 * partagé : OC.L10N.register fusionne le paquet dans celui de l'app
 	 * (la dernière inscription gagne). core/l10n/fr.js est un script
 	 * synchrone du <head>, donc déjà inscrit à DOMContentLoaded ; les
@@ -640,9 +665,10 @@
 
 	/**
 	 * Vue « Partagés par lien » (/apps/files/sharinglinks) : colonne
-	 * « Expire le » et action « Prolonger à 365 jours » (essai 17/09/2026).
-	 * Politique nuage : expiration obligatoire, 365 jours au plus
-	 * (shareapi_enforce_expire_date, shareapi_expire_after_n_days).
+	 * « Expire le » et action « Prolonger à N jours », N étant la durée par
+	 * défaut des liens de l'instance (shareapi_expire_after_n_days). Sans
+	 * expiration par défaut (shareapi_default_expire_date), la colonne reste
+	 * et l'action n'est pas proposée.
 	 * Appuis, tous PRIVÉS (@nextcloud/files v4, objet global
 	 * window._nc_files_scope.v4_0, à revérifier à chaque version majeure) :
 	 *  - navigation.views : la vue sharinglinks, columns = tableau nu que
@@ -657,7 +683,7 @@
 	 *    folder, contents} passé à enabled/displayName/iconSvgInline/
 	 *    exec/execBatch/inline ; la liste met en cache getFileActions()
 	 *    et se rafraîchit sur l'événement register:action du registry.
-	 * Renouvellement : PUT OCS shares/{id} expireDate=aujourd'hui+365 sur
+	 * Renouvellement : PUT OCS shares/{id} expireDate=aujourd'hui+N sur
 	 * CHAQUE lien du fichier, puis rechargement de la liste (voir
 	 * refreshLinksListing). Fail-open partout : sans scope, vue native.
 	 * [VERIF] _nc_files_scope.v4_0.{navigation,fileActions,registry},
@@ -665,7 +691,6 @@
 	 */
 	var LINKS_VIEW_ID = 'sharinglinks';
 	var LINKS_SCOPE_VERSION = 'v4_0';
-	var LINKS_DAYS = 365;
 	var LINKS_SOON_DAYS = 30;
 	var LINKS_POLL_MS = 200;
 	var LINKS_POLL_MAX_MS = 15000;
@@ -675,6 +700,12 @@
 
 	/* fileid -> { shares: [{id, expiration}], earliest: Date|null, undated: n } */
 	var linkInfoByFileId = {};
+
+	/** Durée par défaut des liens, en jours ; 0 si l'instance n'en a pas. */
+	function linksDays() {
+		var core = window.oc_appconfig && window.oc_appconfig.core;
+		return core && core.defaultExpireDateEnabled ? Number(core.defaultExpireDate) || 0 : 0;
+	}
 
 	function filesScope() {
 		var root = window._nc_files_scope;
@@ -855,7 +886,7 @@
 		if (!info || info.shares.length === 0) {
 			return Promise.resolve(null);
 		}
-		var isoDate = isoDateInDays(LINKS_DAYS);
+		var isoDate = isoDateInDays(linksDays());
 		var name = node.displayname || node.basename || '';
 		return Promise.all(info.shares.map(function (sh) {
 			return extendShare(sh.id, isoDate);
@@ -880,14 +911,14 @@
 	var extendLinksAction = {
 		id: LINKS_ACTION_ID,
 		order: -10,
-		displayName: function () { return 'Prolonger à ' + LINKS_DAYS + ' jours'; },
+		displayName: function () { return 'Prolonger à ' + linksDays() + ' jours'; },
 		title: function (ctx) {
 			var n = ctx && ctx.nodes ? ctx.nodes.length : 0;
-			return n > 1 ? 'Prolonger les liens de ' + n + ' fichiers à ' + LINKS_DAYS + ' jours' : 'Prolonger tous les liens de ce fichier à ' + LINKS_DAYS + ' jours';
+			return n > 1 ? 'Prolonger les liens de ' + n + ' fichiers à ' + linksDays() + ' jours' : 'Prolonger tous les liens de ce fichier à ' + linksDays() + ' jours';
 		},
 		iconSvgInline: function () { return LINKS_ICON; },
 		enabled: function (ctx) {
-			if (!isLinksView(ctx) || !ctx.nodes || ctx.nodes.length === 0) {
+			if (!isLinksView(ctx) || !linksDays() || !ctx.nodes || ctx.nodes.length === 0) {
 				return false;
 			}
 			return ctx.nodes.every(function (n) { var i = linkInfoOf(n); return !!(i && i.shares.length); });
@@ -1035,15 +1066,13 @@
 	}
 
 	/**
-	 * Corbeille (vue trashbin de Fichiers). La suppression définitive y est
-	 * interdite par la configuration ('files.trash.delete' => false) :
-	 * Nextcloud retire lui-même « Vider », « Supprimer définitivement » et la
-	 * touche Suppr, et le serveur la refuse. Restent Restaurer et
-	 * Télécharger, mais d'autres applis ajoutent au menu « … » des actions
-	 * sans objet sur un fichier supprimé (richdocuments « Modifier avec … »
-	 * sur .md et .pdf, « Convertir en » sur les documents). Dans cette seule
-	 * vue :
+	 * Corbeille (vue trashbin de Fichiers). D'autres applis ajoutent au menu
+	 * « … » des actions sans objet sur un fichier supprimé (richdocuments
+	 * « Modifier avec … » sur .md et .pdf, « Convertir en » sur les
+	 * documents). Dans cette seule vue :
 	 *  - Télécharger s'affiche dans la ligne, à côté de Restaurer ;
+	 *  - Supprimer définitivement reste celle de Nextcloud, qui la retire
+	 *    lui-même quand 'files.trash.delete' => false ;
 	 *  - toute autre action de menu est désactivée (liste blanche) ; sans
 	 *    entrée restante, le « … » disparaît ;
 	 *  - body porte la classe dsfr-trashbin, repère des règles CSS de la
@@ -1065,10 +1094,11 @@
 	 * registre, menu natif ; sans navigation, ni classe ni message de purge
 	 * automatique.
 	 * [VERIF] _nc_files_scope.v4_0.{fileActions,registry,navigation}, ids
-	 * restore et download, id de vue trashbin.
+	 * restore, download et delete, id de vue trashbin.
 	 */
 	var TRASH_VIEW_ID = 'trashbin';
 	var TRASH_ROW_ACTIONS = ['restore', 'download'];
+	var TRASH_MENU_ACTIONS = ['delete'];
 	var TRASH_MARK = '__dsfrTrash';
 	var TRASH_POLL_MS = 200;
 	var TRASH_POLL_MAX_MS = 15000;
@@ -1108,7 +1138,7 @@
 					return typeof inline === 'function' ? inline.apply(this, arguments) : false;
 				};
 				changed = true;
-			} else if (TRASH_ROW_ACTIONS.indexOf(action.id) === -1 && !action.default && typeof action.renderInline !== 'function') {
+			} else if (TRASH_ROW_ACTIONS.concat(TRASH_MENU_ACTIONS).indexOf(action.id) === -1 && !action.default && typeof action.renderInline !== 'function') {
 				var enabled = action.enabled;
 				action.enabled = function (ctx) {
 					if (isTrashView(ctx)) {
